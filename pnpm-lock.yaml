@@ -114,6 +114,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@expensesd-platform/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       express:
         specifier: ^5.1.0
         version: 5.3.0

@@ -99,6 +99,7 @@
     }
   },
   "dependencies": {
+    "@expensesd-platform/db": "workspace:*",
     "express": "^5.1.0"
   }
 }
