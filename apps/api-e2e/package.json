@@ -1,0 +1,25 @@
+{
+  "name": "@expensesd-platform/api-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "@expensesd-platform/api"
+    ],
+    "targets": {
+      "e2e": {
+        "command": "jest --passWithNoTests",
+        "outputs": [
+          "{projectRoot}/test-output/jest/coverage"
+        ],
+        "dependsOn": [
+          "@expensesd-platform/api:build",
+          "@expensesd-platform/api:serve"
+        ],
+        "options": {
+          "cwd": "apps/api-e2e"
+        }
+      }
+    }
+  }
+}
