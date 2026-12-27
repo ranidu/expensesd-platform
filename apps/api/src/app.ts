@@ -3,12 +3,12 @@ import { Router } from 'express';
 
 const router: Router = Router();
 
-router.get('/', (req, res) => {
-  pool.query('SELECT 1', (err) => {
+router.get('/', async (req, res) => {
+  await pool.query('SELECT 1', (err) => {
     if (err) {
       console.error('Database health check failed:', err.message);
       res
-        .status(500)
+        .status(503)
         .send({
           status: 'error',
           message: 'Unexpected error during health check',
