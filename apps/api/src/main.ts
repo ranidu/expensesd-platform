@@ -1,11 +1,13 @@
 #!/usr/bin/env tsx
 // @nx-target-name: serve
 import express from 'express';
+import HealthRouter from './app';
 
 const host = process.env.HOST ?? 'localhost';
 const port = process.env.PORT ? Number(process.env.PORT) : 3000;
 
 const app = express();
+app.use('/health', HealthRouter);
 
 app.get('/', (req, res) => {
   res.send({ message: 'Hello API' });
