@@ -10,6 +10,8 @@
 
 - React, in the same monorepo.
 - The app calls the Node app for most things and the transaction service for expenses.
+- React Hook Form for forms, TanStack Table for data tables, Recharts for charts and Redux Toolkit for truly global state. See `apps/web/CLAUDE.md`.
+- No AG Grid and no Lodash.
 
 **Suggested, not confirmed**
 
@@ -20,7 +22,7 @@
 
 **Open questions**
 
-1. Which libraries for routing, server data, forms and styling?
+1. Which libraries for routing, server data, components and styling?
 2. Where will it be hosted? This decides the domains, and so affects cookies and CORS.
 3. Is this for a phone, a desktop or both?
 4. Does the first version need a dashboard, or only forms and lists?
