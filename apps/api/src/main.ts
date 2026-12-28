@@ -2,16 +2,24 @@
 // @nx-target-name: serve
 import express from 'express';
 import HealthRouter from './app';
+import { errorHandler } from './middleware/error-handler';
+import { authRoutes } from './modules';
 
 const host = process.env.HOST ?? 'localhost';
 const port = process.env.PORT ? Number(process.env.PORT) : 3000;
 
 const app = express();
+
+app.use(express.json());
+
 app.use('/health', HealthRouter);
+app.use('/auth', authRoutes);
 
 app.get('/', (req, res) => {
   res.send({ message: 'Hello API' });
 });
+
+app.use(errorHandler);
 
 const server = app.listen(port, host, async (error?: Error) => {
   if (error) {
