@@ -5,6 +5,7 @@ A personal expense tracker, built mainly to practise backend work: Node.js, Post
 These rules apply to the whole repo. Each app can add its own in a `CLAUDE.md` inside its folder:
 
 - Backend: `apps/api/CLAUDE.md`
+- Frontend: `apps/web/CLAUDE.md`
 
 ## Working mode
 
@@ -33,6 +34,7 @@ When a point is settled, update the chapter so it moves to **Decided**.
 
 ```bash
 pnpm nx serve @expensesd-platform/api
+pnpm nx serve @expensesd-platform/web
 pnpm nx run-many -t build lint typecheck test
 pnpm nx run @expensesd-platform/db:migration create <name>
 pnpm nx run @expensesd-platform/db:migration up
@@ -68,5 +70,4 @@ General habits taken from well-kept public repos, listed in `docs/reference-repo
 - **Don't share rows between tests.** Each test adds what it needs, so one failure doesn't cause others.
 - **Don't use clever types when simple ones work.** They are harder to read and don't replace tests.
 - **Don't add a library before a chapter needs it.** Ask first, because each one has to be learned and updated.
-- **Don't import one React feature from another,** and don't copy server data into a global store. Both make changes spread and data go stale.
 - **Don't copy code from the reference repos.** Learn the idea and write it for this project. Their licenses differ.

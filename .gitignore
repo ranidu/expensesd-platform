@@ -47,3 +47,5 @@ vitest.config.*.timestamp*
 .vitest
 
 .env
+vite.config.*.timestamp*
+test-output
