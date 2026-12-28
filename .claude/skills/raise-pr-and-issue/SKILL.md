@@ -20,7 +20,7 @@ Work through the steps in order. Run the checks before creating anything on GitH
 
 ## 2. Quality check
 
-Run `pnpm nx run-many -t lint typecheck`.
+Run `pnpm nx run-many -t lint typecheck build`. Keep `build`: it catches type errors that `typecheck` can miss.
 
 Then review all the changes going into the PR, including uncommitted ones:
 
@@ -68,7 +68,7 @@ Closes #<n>
 
 ## Quality check
 - [ ] Lint passes
-- [ ] TypeScript check passes
+- [ ] TypeScript check and build pass
 - [ ] Follows best practices and project standards
 - [ ] No console errors, warnings or debug code
 ```

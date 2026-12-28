@@ -6,6 +6,7 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "scripts": { "migration": "node-pg-migrate -m migrations -j sql" },
   "exports": {
     "./package.json": "./package.json",
     ".": {
@@ -16,6 +17,11 @@
     }
   },
   "dependencies": {
+    "pg": "^8.23.1",
     "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "node-pg-migrate": "^9.0.1"
   }
 }

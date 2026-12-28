@@ -4,6 +4,7 @@ export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/packages/db',
   test: {
+    passWithNoTests: true,
     name: '@expensesd-platform/db',
     watch: false,
     globals: true,
