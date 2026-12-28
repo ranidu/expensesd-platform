@@ -101,7 +101,6 @@
   "dependencies": {
     "@expensesd-platform/db": "workspace:*",
     "bcrypt": "^6.0.0",
-    "dotenv": "^18.0.10",
     "express": "^5.1.0",
     "jose": "^6.3.1",
     "pg": "^8.23.1",

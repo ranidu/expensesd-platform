@@ -1,5 +1,6 @@
 #!/usr/bin/env tsx
 // @nx-target-name: serve
+import { pool } from '@expensesd-platform/db';
 import express from 'express';
 import HealthRouter from './app';
 import { errorHandler } from './middleware/error-handler';
@@ -41,5 +42,8 @@ const server = app.listen(port, host, async (error?: Error) => {
 });
 
 process.on('SIGTERM', () => {
-  server.close(() => process.exit(0));
+  server.close(async () => {
+    await pool.end();
+    process.exit(0);
+  });
 });
