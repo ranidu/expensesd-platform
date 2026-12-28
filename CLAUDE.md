@@ -2,6 +2,10 @@
 
 A personal expense tracker, built mainly to practise backend work: Node.js, Postgres and React, in one Nx monorepo.
 
+These rules apply to the whole repo. Each app can add its own in a `CLAUDE.md` inside its folder:
+
+- Backend: `apps/api/CLAUDE.md`
+
 ## Working mode
 
 **Mode: WRITE**
@@ -56,19 +60,9 @@ General habits taken from well-kept public repos, listed in `docs/reference-repo
 **Do**
 
 - **Group code by feature,** as in `modules/auth/`, with its tests beside it. A change then stays in one folder.
-- **Keep HTTP in the controller.** Services take and return plain objects, so a Lambda or a scheduled job can reuse them.
-- **Throw one kind of app error,** a class that extends `Error` and has a `code`. One error handler per app turns the code into a status, so the same problem always gets the same answer.
-- **Translate known Postgres errors in the repository,** such as `23505` to "email taken". Rethrow the ones you don't know, so real bugs aren't hidden.
-- **Validate the body, params and query before calling the service,** and pass on the parsed result, not the raw request. Otherwise unchecked fields slip through.
-- **Check environment variables once, at startup.** A missing value should stop the app, not break a request later.
-- **Run a transaction on one client** from `pool.connect()`, with `ROLLBACK` on error and `release()` in `finally`. `pool.query` can use a different connection each time, and an unreleased client is lost to the pool.
-- **Test through the API first,** and check both the response and the saved row. A 201 doesn't prove the row is right.
-- **Close cleanly on `SIGTERM`:** stop the server, then `pool.end()`. Running requests get to finish.
-- **In a Lambda, create the pool and the schemas outside the handler,** so later calls reuse them.
 
 **Don't**
 
-- **Don't send unexpected error messages or stack traces to the client.** Log them and return a plain 500, because they can reveal how the system works inside.
 - **Don't wrap every function in `try/catch`.** Catch an error only when you can turn it into a clearer one or undo something.
 - **Don't log request bodies, query values or whole Lambda events.** They contain passwords, tokens and salaries.
 - **Don't share rows between tests.** Each test adds what it needs, so one failure doesn't cause others.
