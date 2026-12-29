@@ -1,4 +1,4 @@
-import { decodeJwt } from 'jose';
+import { decodeJwt, SignJWT } from 'jose';
 import { query, users } from '../../testing/fake-db';
 import { startServer } from '../../testing/test-server';
 
@@ -47,5 +47,58 @@ describe('GET /me', () => {
       updated_at: '2026-01-01T00:00:00.000Z',
       deleted_at: null,
     });
+  });
+});
+
+const sign = ({
+  alg = 'HS256',
+  secret = process.env['JWT_SECRET'],
+  expiresAt = '1h' as string | number,
+  subject = users[0].id,
+} = {}) =>
+  new SignJWT()
+    .setProtectedHeader({ alg })
+    .setSubject(subject)
+    .setExpirationTime(expiresAt)
+    .sign(new TextEncoder().encode(secret));
+
+describe('GET /me refuses', () => {
+  const unauthorized = { status: 401, body: { error: 'Not logged in' } };
+
+  it.each([
+    ['a missing token', async () => undefined],
+    ['a changed token', async () => `${token.slice(0, -4)}AAAA`],
+    ['an expired token', () => sign({ expiresAt: 1 })],
+    ['another secret', () => sign({ secret: 'x'.repeat(40) })],
+    ['another algorithm', () => sign({ alg: 'HS512', secret: 'y'.repeat(64) })],
+  ])('%s', async (_case, makeToken) => {
+    const response = await server.request('GET', '/me', {
+      token: await makeToken(),
+    });
+
+    expect(response).toEqual(unauthorized);
+  });
+
+  it('a token of a user who has since been deleted', async () => {
+    users[0].deleted_at = '2026-01-02T00:00:00.000Z';
+
+    expect(await server.request('GET', '/me', { token })).toEqual(unauthorized);
+  });
+});
+
+describe('POST /auth/logout', () => {
+  it('returns 204 for a logged-in user', async () => {
+    const { status, body } = await server.request('POST', '/auth/logout', {
+      token,
+    });
+
+    expect(status).toBe(204);
+    expect(body).toBeNull();
+  });
+
+  it('returns 401 without a token', async () => {
+    const { status } = await server.request('POST', '/auth/logout');
+
+    expect(status).toBe(401);
   });
 });

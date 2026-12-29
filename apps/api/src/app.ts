@@ -1,8 +1,8 @@
-import express from 'express';
+import express, { type Express } from 'express';
 import { errorHandler } from './middleware/error-handler';
 import { authRoutes, healthRoutes, userRoutes } from './modules';
 
-export const createApp = () => {
+export const createApp = (): Express => {
   const app = express();
 
   app.use(express.json());

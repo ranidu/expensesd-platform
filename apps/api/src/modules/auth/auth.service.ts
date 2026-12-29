@@ -5,6 +5,9 @@ import { create, findByEmail } from './auth.repository';
 import type { RegisterUserInput } from './auth.schema';
 import type { LoginUser, UserResponse } from './auth.types';
 
+// Compared against when no user matches, so both failures take as long.
+const dummyHash = hashPassword('no-user-has-this-password');
+
 export const registerUser = async ({
   password,
   ...input
@@ -25,7 +28,11 @@ export const loginUser = async (
   password: string,
 ): Promise<LoginUser> => {
   const user = await findByEmail(email.toLowerCase());
-  if (!user || !(await comparePassword(password, user.password_hash))) {
+  const matches = await comparePassword(
+    password,
+    user?.password_hash ?? (await dummyHash),
+  );
+  if (!user || !matches) {
     throw new AppError('INVALID_CREDENTIALS', 'Invalid email or password');
   }
 

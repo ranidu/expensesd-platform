@@ -1,3 +1,4 @@
+import bcrypt from 'bcrypt';
 import { query, users } from '../../testing/fake-db';
 import { startServer } from '../../testing/test-server';
 
@@ -16,7 +17,10 @@ beforeEach(async () => {
   server = await startServer();
 });
 
-afterEach(() => server.close());
+afterEach(() => {
+  server.close();
+  vi.restoreAllMocks();
+});
 
 const register = (body: unknown = sam) =>
   server.request('POST', '/auth/register', { body });
@@ -66,6 +70,32 @@ describe('POST /auth/login', () => {
 
     expect(wrong.status).toBe(401);
     expect(unknown).toEqual(wrong);
+  });
+
+  it('checks a password even when the email is unknown', async () => {
+    const compare = vi.spyOn(bcrypt, 'compare');
+
+    await login({ email: 'nobody@example.test', password: sam.password });
+
+    expect(compare).toHaveBeenCalledOnce();
+  });
+
+  it('logs neither the hash nor the token when the database fails', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { body } = await login({ email: sam.email, password: sam.password });
+    const hash = users[0].password_hash;
+    users.length = 0;
+    vi.spyOn(bcrypt, 'compare').mockRejectedValueOnce(new Error('boom'));
+
+    const failed = await login({ email: sam.email, password: sam.password });
+
+    expect(failed).toEqual({
+      status: 500,
+      body: { error: 'Internal server error' },
+    });
+    const logged = log.mock.calls.flat().map(String).join(' ');
+    expect(logged).not.toContain(hash);
+    expect(logged).not.toContain(body.user.token);
   });
 
   it('refuses a soft-deleted user', async () => {
