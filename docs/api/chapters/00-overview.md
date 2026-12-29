@@ -21,8 +21,8 @@ React app ──┬──> Node app (Express)       auth, profile, categories �
 
 | # | Chapter | Where the code goes | Status when written |
 |---|---|---|---|
-| 1 | [Registration](01-registration.md) | `apps/api` | Table done, endpoint not started |
-| 2 | [Login](02-login.md) | `apps/api` | Not started |
+| 1 | [Registration](01-registration.md) | `apps/api` | Built, not yet run against a real database |
+| 2 | [Login](02-login.md) | `apps/api` | Built, not yet run against a real database |
 | 3 | [User profile update](03-user-profile.md) | `apps/api` | Not started |
 | 4 | [Parent categories CRUD](04-expenses-parent.md) | `apps/api` | Not started |
 | 5 | [Expense categories CRUD](05-expenses-category.md) | `apps/api` | Not started |
@@ -31,7 +31,7 @@ React app ──┬──> Node app (Express)       auth, profile, categories �
 | Web 1 | [React app](../../web/chapters/01-react-app.md) | `apps/web` | Not started |
 | 9 | [Recurring expenses and the scheduled job](09-recurring-expenses.md) | API and a second Lambda | Not started |
 
-Status is from commit `92f22dd` on `feat/user-registration`.
+Status of chapters 1 and 2 is from `feature/api-02-login`; the others have not been started.
 
 Chapters 1 to 4 are in the order you gave. Chapters 5 to 9 are placed by what depends on what: expenses need a category and a currency, and recurring expenses need expenses.
 

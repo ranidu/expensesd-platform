@@ -9,6 +9,11 @@ if (!secret) {
   );
 }
 
+// HS256 needs a key at least as long as its output, or it can be guessed.
+if (Buffer.byteLength(secret) < 32) {
+  throw new Error('JWT_SECRET must be at least 32 bytes long.');
+}
+
 const secretKey = createSecretKey(secret, 'utf-8');
 
 export const signToken = (userId: string) =>

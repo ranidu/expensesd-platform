@@ -26,12 +26,16 @@ describe('GET /health', () => {
   });
 
   it('returns 503 when it does not', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    query.mockRejectedValue(new Error('down'));
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    // Node reports a refused multi-address connection with no message.
+    query.mockRejectedValue(
+      Object.assign(new AggregateError([], ''), { code: 'ECONNREFUSED' }),
+    );
 
     const { status, body } = await server.request('GET', '/health');
 
     expect(status).toBe(503);
     expect(body.status).toBe('error');
+    expect(log.mock.calls.flat().join(' ')).toContain('ECONNREFUSED');
   });
 });

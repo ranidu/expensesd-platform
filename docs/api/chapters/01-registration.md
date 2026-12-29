@@ -8,6 +8,7 @@
 
 - First name, email and password are required. Last name is optional.
 - Emails that differ only in case are the same email.
+- A taken email returns 409.
 - Someone whose account was soft-deleted can register again with the same email, and gets a new account.
 
 **Suggested, not confirmed**
@@ -15,7 +16,6 @@
 - Hash with Argon2id through the `argon2` package. Its defaults (64 MiB, 3 passes) are above the [OWASP minimum](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) of 19 MiB and 2 passes.
 - Validate with Zod.
 - Plain `pg` instead of an ORM.
-- Answer 409 when the email is taken. This does tell a stranger that the email has an account, which is a common tradeoff for a clear message.
 
 **Open questions**
 

@@ -49,8 +49,19 @@ describe('POST /auth/register', () => {
 
     const { status } = await register({ ...sam, email: 'SAM@Example.test' });
 
-    expect(status).toBe(400);
+    expect(status).toBe(409);
     expect(users).toHaveLength(1);
+  });
+});
+
+describe('request body', () => {
+  it('that is too large gets 413, not 500', async () => {
+    const response = await login({ email: 'a'.repeat(200_000) });
+
+    expect(response).toEqual({
+      status: 413,
+      body: { error: 'Invalid request body' },
+    });
   });
 });
 
