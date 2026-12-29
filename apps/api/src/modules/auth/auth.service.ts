@@ -1,9 +1,12 @@
 import { AppError } from '../../errors/app-error';
-import { generateToken } from '../../utils/generateJWT';
+import { signToken } from '../../utils/token';
 import { comparePassword, hashPassword } from '../../utils/passwordUtils';
 import { create, findByEmail } from './auth.repository';
 import type { RegisterUserInput } from './auth.schema';
 import type { LoginUser, UserResponse } from './auth.types';
+
+// Compared against when no user matches, so both failures take as long.
+const dummyHash = hashPassword('no-user-has-this-password');
 
 export const registerUser = async ({
   password,
@@ -17,13 +20,7 @@ export const registerUser = async ({
 
   const password_hash = await hashPassword(password);
   const user = await create({ ...input, email, password_hash });
-  const token = await generateToken({
-    id: user.id,
-    email,
-    username: user.first_name,
-  });
-
-  return { ...user, token };
+  return { ...user, token: await signToken(user.id) };
 };
 
 export const loginUser = async (
@@ -31,16 +28,14 @@ export const loginUser = async (
   password: string,
 ): Promise<LoginUser> => {
   const user = await findByEmail(email.toLowerCase());
-  if (!user || !(await comparePassword(password, user.password_hash))) {
+  const matches = await comparePassword(
+    password,
+    user?.password_hash ?? (await dummyHash),
+  );
+  if (!user || !matches) {
     throw new AppError('INVALID_CREDENTIALS', 'Invalid email or password');
   }
 
   const { id, first_name } = user;
-  const token = await generateToken({
-    id,
-    email: user.email,
-    username: first_name,
-  });
-
-  return { id, email: user.email, first_name, token };
+  return { id, email: user.email, first_name, token: await signToken(id) };
 };

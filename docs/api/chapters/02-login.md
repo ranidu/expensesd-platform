@@ -11,29 +11,26 @@
 - Emails match regardless of case.
 - The transaction service is separate and checks the user itself.
 
-**Suggested, not confirmed**
-
-- **JWT instead of database sessions.** The first plan used sessions in Postgres with an httpOnly cookie. That changed to JWT once the transaction service became a Lambda, because the Lambda can check a signed token without calling the Node app.
-- The user id always comes from the verified token, never from the request. Anyone can put another person's id in a request body.
-- A "who am I" endpoint and logout.
+- **JWT** instead of database sessions, signed with one shared secret (HS256) of at least 32 bytes.
+- The browser keeps the token in memory and sends `Authorization: Bearer <token>`, so a page refresh logs the user out.
+- A token lasts 1 day. There is no refresh token.
+- The token carries only the user id, and that id is never taken from the request.
+- Logout returns 204 and the browser drops the token. Nothing is revoked on the server.
+- `GET /me` returns every user column except `password_hash`.
 
 **Open questions**
 
-1. **Do you confirm JWT?** Everything below assumes it.
-2. **Where does the browser keep the token?** An httpOnly cookie can't be read by injected scripts, but needs CSRF protection and a domain that both backends share. Keeping it in memory with an `Authorization` header is simpler across two backends, but a page refresh loses it.
-3. **How long does a token last, and is there a refresh token?** A short life limits damage from a stolen token, and a refresh token avoids frequent logins.
-4. **What does logout do?** A JWT stays valid until it expires. Logout can just drop it in the browser, or also revoke a refresh token in the database.
-5. **One shared secret or a key pair?** With a shared secret (HS256), both services can create tokens. With a key pair, only the Node app can, and the Lambda can only check them. In chapter 7 the Lambda reads this value from AWS SSM.
+None.
 
-## Endpoints (suggested)
+## Endpoints
 
 | Endpoint | Success | Failure |
 |---|---|---|
-| `POST /auth/login` | 200 with the user, and the token as decided above | 400 invalid input, 401 wrong email or password |
-| `GET /me` | 200 with id, firstName, lastName, email | 401 |
-| `POST /auth/logout` | 204 | |
+| `POST /auth/login` | 200 with id, email, first_name and token | 400 invalid input, 401 wrong email or password |
+| `GET /me` | 200 with id, first_name, last_name, email, created_at, updated_at, deleted_at | 401 |
+| `POST /auth/logout` | 204 | 401 |
 
-No new table is needed unless you choose refresh tokens.
+No new table is needed.
 
 ## Watch out for
 
@@ -59,9 +56,9 @@ Keep the token checking in one small file. Chapter 7 moves it to `packages/auth`
 
 ## Done when
 
-- [ ] Login works with the email in a different case.
-- [ ] A wrong password and an unknown email give the same status and body.
-- [ ] A soft-deleted user can't log in.
-- [ ] `GET /me` returns 401 for a missing, changed or expired token.
-- [ ] No response or log contains the hash, and no log contains the token.
-- [ ] Build, lint, typecheck and test pass.
+- [x] Login works with the email in a different case.
+- [x] A wrong password and an unknown email give the same status and body.
+- [x] A soft-deleted user can't log in.
+- [x] `GET /me` returns 401 for a missing, changed or expired token.
+- [x] No response or log contains the hash, and no log contains the token.
+- [x] Build, lint, typecheck and test pass.

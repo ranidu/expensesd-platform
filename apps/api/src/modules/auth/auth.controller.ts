@@ -28,6 +28,10 @@ export const postUserRegister = async (
   res.status(201).json({ message: 'User created successfully', user });
 };
 
+export const userLogout = (_req: Request, res: Response) => {
+  res.status(204).end();
+};
+
 export const userLogin = async (req: Request, res: Response) => {
   const parsed = loginUserSchema.safeParse(req.body ?? {});
   if (!parsed.success) {

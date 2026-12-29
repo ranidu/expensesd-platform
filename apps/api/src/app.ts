@@ -1,16 +1,21 @@
-import { pool } from '@expensesd-platform/db';
-import { Router } from 'express';
+import express, { type Express } from 'express';
+import { errorHandler } from './middleware/error-handler';
+import { authRoutes, healthRoutes, userRoutes } from './modules';
 
-const router: Router = Router();
+export const createApp = (): Express => {
+  const app = express();
 
-router.get('/', async (_req, res) => {
-  try {
-    await pool.query('SELECT 1');
-    res.send({ status: 'ok', message: 'Database is healthy' });
-  } catch (error) {
-    console.error('Database health check failed:', error);
-    res.status(503).send({ status: 'error', message: 'Database is not healthy' });
-  } 
-});
+  app.use(express.json());
 
-export default router;
+  app.use('/health', healthRoutes);
+  app.use('/auth', authRoutes);
+  app.use('/me', userRoutes);
+
+  app.get('/', (_req, res) => {
+    res.send({ message: 'Hello API' });
+  });
+
+  app.use(errorHandler);
+
+  return app;
+};
