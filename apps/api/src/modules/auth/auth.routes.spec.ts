@@ -44,6 +44,19 @@ describe('POST /auth/register', () => {
     expect(users[0].password_hash).not.toBe(sam.password);
   });
 
+  it.each([
+    ['first_name', 'a'.repeat(51)],
+    ['last_name', 'a'.repeat(51)],
+    ['first_name', 'a\u0000b'],
+    ['last_name', 'a\u0000b'],
+  ])('refuses an unusable %s', async (field, value) => {
+    const { status, body } = await register({ ...sam, [field]: value });
+
+    expect(status).toBe(400);
+    expect(body.fields).toHaveProperty(field);
+    expect(users).toHaveLength(0);
+  });
+
   it('refuses an email that differs only in case', async () => {
     await register();
 

@@ -1,10 +1,7 @@
 import { z } from 'zod';
+import { nameSchema } from '../../utils/name-schema';
 
-const name = (label: string) =>
-  z
-    .string()
-    .trim()
-    .min(1, { message: `${label} can't be empty` });
+const name = (label: string) => nameSchema(label, `${label} can't be empty`);
 
 export const updateProfileSchema = z
   .strictObject({

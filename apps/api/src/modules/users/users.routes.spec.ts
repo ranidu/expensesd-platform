@@ -115,6 +115,9 @@ describe('PATCH /me', () => {
     ['an empty first name', { first_name: '  ' }],
     ['a null first name', { first_name: null }],
     ['an empty last name', { last_name: '' }],
+    ['a first name over 50 characters', { first_name: 'a'.repeat(51) }],
+    ['a last name over 50 characters', { last_name: 'a'.repeat(51) }],
+    ['a name with a NUL character', { first_name: 'a\u0000b' }],
     ['an email', { email: 'new@example.test' }],
     ['a password hash', { first_name: 'Alex', password_hash: 'x' }],
     ["another user's id", { first_name: 'Alex', id: 'someone-else' }],
@@ -127,6 +130,15 @@ describe('PATCH /me', () => {
     expect(response.status).toBe(400);
     expect(response.body.error).toBe('Invalid input');
     expect(users[0]).toEqual(before);
+  });
+
+  it('accepts names of 50 characters', async () => {
+    const { status } = await patch({
+      first_name: 'a'.repeat(50),
+      last_name: 'b'.repeat(50),
+    });
+
+    expect(status).toBe(200);
   });
 
   it('says why an empty body was refused', async () => {

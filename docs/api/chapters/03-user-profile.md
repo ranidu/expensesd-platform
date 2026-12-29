@@ -13,6 +13,7 @@
 - A deleted account's email can be used again.
 
 - `PATCH /me` changes `first_name` and `last_name` only.
+- Names are at most 50 characters.
 - Changing email or password, and deleting your account, are not part of this chapter.
 - Currency and salary are separate tables, so they are in chapter 6.
 
@@ -31,7 +32,7 @@ None.
 | Case | Status |
 |---|---|
 | Updated | 200 with the same fields as `GET /me` |
-| Empty body, unknown field or empty name | 400 |
+| Empty body, unknown field, or a name that is empty or over 50 characters | 400 |
 | Not logged in | 401 |
 
 No new table is needed.
@@ -46,9 +47,8 @@ No new table is needed.
 
 ## Build steps
 
-1. Answer the open questions, and write the answers into this file.
-2. Write the update in `modules/users/users.repository.ts`, returning the new row.
-3. Write the validation, service and controller.
+1. Write the update in `modules/users/users.repository.ts`, returning the new row.
+2. Write the validation, service and controller.
 
 ## Done when
 
