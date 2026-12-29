@@ -4,6 +4,7 @@ import { AppError, type AppErrorCode } from '../errors/app-error';
 const statusByCode: Record<AppErrorCode, number> = {
   EMAIL_TAKEN: 400,
   INVALID_CREDENTIALS: 401,
+  UNAUTHORIZED: 401,
 };
 
 export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {

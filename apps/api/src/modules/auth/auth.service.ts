@@ -1,5 +1,5 @@
 import { AppError } from '../../errors/app-error';
-import { generateToken } from '../../utils/generateJWT';
+import { signToken } from '../../utils/token';
 import { comparePassword, hashPassword } from '../../utils/passwordUtils';
 import { create, findByEmail } from './auth.repository';
 import type { RegisterUserInput } from './auth.schema';
@@ -17,13 +17,7 @@ export const registerUser = async ({
 
   const password_hash = await hashPassword(password);
   const user = await create({ ...input, email, password_hash });
-  const token = await generateToken({
-    id: user.id,
-    email,
-    username: user.first_name,
-  });
-
-  return { ...user, token };
+  return { ...user, token: await signToken(user.id) };
 };
 
 export const loginUser = async (
@@ -36,11 +30,5 @@ export const loginUser = async (
   }
 
   const { id, first_name } = user;
-  const token = await generateToken({
-    id,
-    email: user.email,
-    username: first_name,
-  });
-
-  return { id, email: user.email, first_name, token };
+  return { id, email: user.email, first_name, token: await signToken(id) };
 };
