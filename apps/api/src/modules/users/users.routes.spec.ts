@@ -100,12 +100,14 @@ describe('PATCH /me', () => {
     const { body } = await patch({ last_name: null });
 
     expect(body.user).toMatchObject({ first_name: 'Sam', last_name: null });
+    expect(users[0]).toMatchObject({ first_name: 'Sam', last_name: null });
   });
 
   it('changes both names', async () => {
     const { body } = await patch({ first_name: 'Alex', last_name: 'Kim' });
 
     expect(body.user).toMatchObject({ first_name: 'Alex', last_name: 'Kim' });
+    expect(users[0]).toMatchObject({ first_name: 'Alex', last_name: 'Kim' });
   });
 
   it.each([
@@ -127,6 +129,12 @@ describe('PATCH /me', () => {
     expect(users[0]).toEqual(before);
   });
 
+  it('says why an empty body was refused', async () => {
+    const { body } = await patch({});
+
+    expect(body.messages).toEqual(['Send at least one field to change']);
+  });
+
   it('returns 401 without a token', async () => {
     const { status } = await server.request('PATCH', '/me', {
       body: { first_name: 'Alex' },
@@ -144,12 +152,20 @@ describe('PATCH /me', () => {
     expect(users[0].first_name).toBe('Sam');
   });
 
+  it("can't change another user by sending their id", async () => {
+    users.push({ ...users[0], id: 'other', email: 'other@example.test' });
+
+    const { status } = await patch({ first_name: 'Alex', id: 'other' });
+
+    expect(status).toBe(400);
+    expect(users.map((user) => user.first_name)).toEqual(['Sam', 'Sam']);
+  });
+
   it('changes only the logged-in user', async () => {
-    const other = { ...users[0], id: 'other', email: 'other@example.test' };
-    users.push(other);
+    users.push({ ...users[0], id: 'other', email: 'other@example.test' });
 
     await patch({ first_name: 'Alex' });
 
-    expect(users[1].first_name).toBe('Sam');
+    expect(users.map((user) => user.first_name)).toEqual(['Alex', 'Sam']);
   });
 });

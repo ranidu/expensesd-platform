@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { z } from 'zod';
+import { sendInvalidInput } from '../../utils/send-invalid-input';
 import { updateProfileSchema } from './users.schema';
 import { getProfile, updateProfile } from './users.service';
 
@@ -11,12 +11,7 @@ export const getMe = async (_req: Request, res: Response) => {
 export const patchMe = async (req: Request, res: Response) => {
   const parsed = updateProfileSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
-    const { formErrors, fieldErrors } = z.flattenError(parsed.error);
-    res.status(400).json({
-      error: 'Invalid input',
-      messages: formErrors,
-      fields: fieldErrors,
-    });
+    sendInvalidInput(res, parsed.error);
     return;
   }
 

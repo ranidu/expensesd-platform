@@ -6,8 +6,6 @@
 
 ## What we discussed
 
-You named this chapter, but we haven't discussed which details can change. This is what we do know.
-
 **Decided**
 
 - A profile has a first name, an optional last name and an email.

@@ -1,12 +1,11 @@
 import type { Request, Response } from 'express';
-import { z } from 'zod';
+import { sendInvalidInput } from '../../utils/send-invalid-input';
 import { loginUserSchema, registerUserSchema } from './auth.schema';
 import { loginUser, registerUser } from './auth.service';
 import type { UserResponse } from './auth.types';
 
 type RegisterResponse = {
   error?: string;
-  fields?: Record<string, string[] | undefined>;
   message?: string;
   user?: UserResponse;
 };
@@ -17,10 +16,7 @@ export const postUserRegister = async (
 ) => {
   const parsed = registerUserSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
-    res.status(400).json({
-      error: 'Invalid input',
-      fields: z.flattenError(parsed.error).fieldErrors,
-    });
+    sendInvalidInput(res, parsed.error);
     return;
   }
 
@@ -35,10 +31,7 @@ export const userLogout = (_req: Request, res: Response) => {
 export const userLogin = async (req: Request, res: Response) => {
   const parsed = loginUserSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
-    res.status(400).json({
-      error: 'Invalid input',
-      fields: z.flattenError(parsed.error).fieldErrors,
-    });
+    sendInvalidInput(res, parsed.error);
     return;
   }
 
