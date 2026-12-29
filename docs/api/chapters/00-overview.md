@@ -6,7 +6,7 @@ Read this before any chapter. It holds what applies to all of them.
 
 Copy `CLAUDE.md` and the `docs/` folder into the root of the repo. Claude Code reads `CLAUDE.md` at the start of every session. Then work through one chapter at a time, in a new session:
 
-> Read docs/chapters/01-registration.md. Ask me its open questions, then write build step 1 and stop so I can review it.
+> Read docs/api/chapters/01-registration.md. Ask me its open questions, then write build step 1 and stop so I can review it.
 
 ## What we are building
 
@@ -28,7 +28,7 @@ React app ──┬──> Node app (Express)       auth, profile, categories �
 | 5 | [Expense categories CRUD](05-expenses-category.md) | `apps/api` | Not started |
 | 6 | [Currency, settings and salary](06-currency-settings-salary.md) | `apps/api` | Not started |
 | 7 | [Expenses CRUD](07-expenses.md) | `apps/transactions` (Lambda) | Not started |
-| 8 | [React app](08-react-app.md) | `apps/web` | Not started |
+| Web 1 | [React app](../../web/chapters/01-react-app.md) | `apps/web` | Not started |
 | 9 | [Recurring expenses and the scheduled job](09-recurring-expenses.md) | API and a second Lambda | Not started |
 
 Status is from commit `92f22dd` on `feat/user-registration`.

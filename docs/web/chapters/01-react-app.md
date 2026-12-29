@@ -1,8 +1,8 @@
-# Chapter 8: React app
+# Web chapter 1: React app
 
 **Goal:** screens for everything built so far.
 
-**Needs:** chapters 1 to 7. You can also build each screen right after its API chapter.
+**Needs:** API chapters 1 to 7. You can also build each screen right after its API chapter.
 
 ## What we discussed
 

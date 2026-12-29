@@ -24,7 +24,7 @@ Run `pnpm nx run-many -t lint typecheck build`. Keep `build`: it catches type er
 
 Then review all the changes going into the PR, including uncommitted ones:
 
-- **Standards:** follow the root `CLAUDE.md` and the `CLAUDE.md` of each changed folder (for example `apps/api/CLAUDE.md`) and the matching chapter in `docs/chapters/`.
+- **Standards:** follow the root `CLAUDE.md` and the `CLAUDE.md` of each changed folder (for example `apps/api/CLAUDE.md`) and the matching plan in `docs/<area>/chapters/`.
 - **Leftovers:** added lines with `console.*`, `debugger`, commented-out code or temporary hacks. Deliberate logging, such as server startup or the error handler, is fine.
 - **Console errors:** if the change touches the UI and you can run it, check the browser console. If you didn't run it, write "not checked".
 
@@ -38,7 +38,7 @@ If there are unpushed commits, ask before pushing.
 
 ## 4. Find or create the issue
 
-1. Take the issue number from the user's message, or from the branch name (for example `feat/12-login`). Confirm it with `gh issue view <n> --json number,title,state,url`. The URL must contain `/issues/`, because this command also returns PRs. If the issue is closed, ask before using it.
+1. Take the issue number from the user's message or the calling skill, or from the branch name (for example `feat/12-login`). In a `feature/<area>-<NN>-…` branch, `<NN>` is a task number, not an issue number. Confirm it with `gh issue view <n> --json number,title,state,url`. The URL must contain `/issues/`, because this command also returns PRs. If the issue is closed, ask before using it.
 2. No number: search with `gh issue list --state open --search "<keywords>"`. If one looks like a match, ask the user to confirm it.
 3. No match: create one. The number is only known after creation, so create it with the plain title, then rename it:
 

@@ -4,7 +4,7 @@ The frontend: React and TypeScript, built with Vite.
 
 You are a frontend expert with extensive experience in React, TypeScript, Zod, pnpm, Nx monorepos and Vitest, focusing on code refactoring, naming conventions and quality improvements.
 
-Rules for the whole repo are in the root `CLAUDE.md`. These add to them for `apps/web`. The plan for this app is in `docs/chapters/08-react-app.md`.
+Rules for the whole repo are in the root `CLAUDE.md`. These add to them for `apps/web`. The plan for this app is in `docs/web/chapters/01-react-app.md`.
 
 ## Guiding principles
 
