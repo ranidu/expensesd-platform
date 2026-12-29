@@ -20,6 +20,10 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
     res.status(400).json({ error: 'Invalid JSON' });
     return;
   }
-  console.error('Unexpected error:', error);
+  // Only the stack: a Postgres error can quote row values in other fields.
+  console.error(
+    'Unexpected error:',
+    error instanceof Error ? error.stack : String(error),
+  );
   res.status(500).json({ error: 'Internal server error' });
 };

@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { AppError } from '../errors/app-error';
+import { notLoggedIn } from '../errors/app-error';
 import { verifyToken } from '../utils/token';
 
 export const requireAuth: RequestHandler = async (req, res, next) => {
@@ -7,7 +7,7 @@ export const requireAuth: RequestHandler = async (req, res, next) => {
   const userId = token ? await verifyToken(token) : undefined;
 
   if (!userId) {
-    throw new AppError('UNAUTHORIZED', 'Not logged in');
+    throw notLoggedIn();
   }
 
   res.locals['userId'] = userId;

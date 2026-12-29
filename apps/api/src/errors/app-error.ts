@@ -12,3 +12,5 @@ export class AppError extends Error {
     this.name = 'AppError';
   }
 }
+
+export const notLoggedIn = () => new AppError('UNAUTHORIZED', 'Not logged in');

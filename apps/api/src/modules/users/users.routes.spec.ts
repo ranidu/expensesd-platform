@@ -1,4 +1,4 @@
-import { decodeJwt, SignJWT } from 'jose';
+import { SignJWT } from 'jose';
 import { query, users } from '../../testing/fake-db';
 import { startServer } from '../../testing/test-server';
 
@@ -22,16 +22,6 @@ beforeEach(async () => {
 });
 
 afterEach(() => server.close());
-
-describe('login token', () => {
-  it('carries only the user id and lasts one day', () => {
-    const { sub, iat = 0, exp = 0, ...rest } = decodeJwt(token);
-
-    expect(sub).toBe(users[0].id);
-    expect(exp - iat).toBe(86_400);
-    expect(rest).toEqual({});
-  });
-});
 
 describe('GET /me', () => {
   it('returns everything about the user except the password hash', async () => {
@@ -70,7 +60,7 @@ describe('GET /me refuses', () => {
     ['a changed token', async () => `${token.slice(0, -4)}AAAA`],
     ['an expired token', () => sign({ expiresAt: 1 })],
     ['another secret', () => sign({ secret: 'x'.repeat(40) })],
-    ['another algorithm', () => sign({ alg: 'HS512', secret: 'y'.repeat(64) })],
+    ['another algorithm', () => sign({ alg: 'HS384' })],
   ])('%s', async (_case, makeToken) => {
     const response = await server.request('GET', '/me', {
       token: await makeToken(),
@@ -83,22 +73,5 @@ describe('GET /me refuses', () => {
     users[0].deleted_at = '2026-01-02T00:00:00.000Z';
 
     expect(await server.request('GET', '/me', { token })).toEqual(unauthorized);
-  });
-});
-
-describe('POST /auth/logout', () => {
-  it('returns 204 for a logged-in user', async () => {
-    const { status, body } = await server.request('POST', '/auth/logout', {
-      token,
-    });
-
-    expect(status).toBe(204);
-    expect(body).toBeNull();
-  });
-
-  it('returns 401 without a token', async () => {
-    const { status } = await server.request('POST', '/auth/logout');
-
-    expect(status).toBe(401);
   });
 });

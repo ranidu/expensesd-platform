@@ -46,7 +46,8 @@ export const query = async (sql: string, values: string[] = []) => {
     if (sql.includes('lower(email)')) {
       return user.email.toLowerCase() === values[0].toLowerCase();
     }
-    return user.id === values[0];
+    if (sql.includes('id = $1')) return user.id === values[0];
+    throw new Error(`The fake database does not know this query: ${sql}`);
   });
   return { rows: matches.map((user) => pick(user, selectedColumns(sql))) };
 };

@@ -1,8 +1,15 @@
+import { inspect } from 'node:util';
 import bcrypt from 'bcrypt';
-import { query, users } from '../../testing/fake-db';
+import { decodeJwt } from 'jose';
+import * as db from '../../testing/fake-db';
+import { users } from '../../testing/fake-db';
 import { startServer } from '../../testing/test-server';
 
-vi.mock('@expensesd-platform/db', () => ({ pool: { query } }));
+vi.mock('@expensesd-platform/db', () => ({
+  pool: {
+    query: (sql: string, values?: string[]) => db.query(sql, values),
+  },
+}));
 
 const sam = {
   first_name: 'Sam',
@@ -80,24 +87,6 @@ describe('POST /auth/login', () => {
     expect(compare).toHaveBeenCalledOnce();
   });
 
-  it('logs neither the hash nor the token when the database fails', async () => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const { body } = await login({ email: sam.email, password: sam.password });
-    const hash = users[0].password_hash;
-    users.length = 0;
-    vi.spyOn(bcrypt, 'compare').mockRejectedValueOnce(new Error('boom'));
-
-    const failed = await login({ email: sam.email, password: sam.password });
-
-    expect(failed).toEqual({
-      status: 500,
-      body: { error: 'Internal server error' },
-    });
-    const logged = log.mock.calls.flat().map(String).join(' ');
-    expect(logged).not.toContain(hash);
-    expect(logged).not.toContain(body.user.token);
-  });
-
   it('refuses a soft-deleted user', async () => {
     users[0].deleted_at = '2026-01-02T00:00:00.000Z';
 
@@ -114,5 +103,75 @@ describe('POST /auth/login', () => {
 
     expect(status).toBe(400);
     expect(body.fields).toHaveProperty('password');
+  });
+});
+
+describe('login token', () => {
+  it('carries only the user id and lasts one day', async () => {
+    const { body } = await register();
+
+    const { sub, iat = 0, exp = 0, ...rest } = decodeJwt(body.user.token);
+
+    expect(sub).toBe(users[0].id);
+    expect(exp - iat).toBe(86_400);
+    expect(rest).toEqual({});
+  });
+});
+
+describe('POST /auth/logout', () => {
+  it('returns 204 for a logged-in user', async () => {
+    const { body } = await register();
+
+    const response = await server.request('POST', '/auth/logout', {
+      token: body.user.token,
+    });
+
+    expect(response).toEqual({ status: 204, body: null });
+  });
+
+  it('returns 401 without a token', async () => {
+    const { status } = await server.request('POST', '/auth/logout');
+
+    expect(status).toBe(401);
+  });
+});
+
+describe('when the database fails', () => {
+  const loggedDuring = async (action: () => Promise<unknown>) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await action();
+    return log.mock.calls.flat().map((value) => inspect(value));
+  };
+
+  it('logs no hash, even when Postgres quotes the failing row', async () => {
+    let hash = '';
+    const query = db.query;
+    vi.spyOn(db, 'query').mockImplementation(async (sql, values) => {
+      if (!sql.startsWith('INSERT')) return query(sql, values);
+      hash = values?.[3] ?? '';
+      throw Object.assign(new Error('insert failed'), {
+        detail: `Failing row contains (${hash}).`,
+      });
+    });
+
+    const logged = (await loggedDuring(() => register())).join(' ');
+
+    expect(hash).toMatch(/^\$2/);
+    expect(logged).toContain('insert failed');
+    expect(logged).not.toContain(hash);
+  });
+
+  it('logs no token', async () => {
+    const { body } = await register();
+    vi.spyOn(db, 'query').mockRejectedValue(new Error('connection lost'));
+
+    const logged = (
+      await loggedDuring(() =>
+        server.request('GET', '/me', { token: body.user.token }),
+      )
+    ).join(' ');
+
+    expect(logged).toContain('connection lost');
+    expect(logged).not.toContain(body.user.token);
   });
 });
