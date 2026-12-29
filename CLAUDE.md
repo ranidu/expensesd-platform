@@ -71,3 +71,12 @@ General habits taken from well-kept public repos, listed in `docs/reference-repo
 - **Don't use clever types when simple ones work.** They are harder to read and don't replace tests.
 - **Don't add a library before a chapter needs it.** Ask first, because each one has to be learned and updated.
 - **Don't copy code from the reference repos.** Learn the idea and write it for this project. Their licenses differ.
+- **Don't make code overcomplicated.** code always should readable for understanding and fast debug.
+
+## Code Review Standards
+After completing any implementation, review the code for:
+- Functions longer than 30 lines (likely doing too much)
+- Logic duplicated more than twice (extract to utility)
+- Any `any` type usage in TypeScript (replace with real types)
+- Components with more than 3 props that could be grouped into an object
+- Missing error handling on async operations
