@@ -10,6 +10,10 @@ export default defineConfig(() => ({
     environment: 'node',
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     passWithNoTests: true,
+    env: {
+      JWT_SECRET: 'test-only-secret-with-at-least-32-chars',
+      DATABASE_URL: 'postgres://test:test@127.0.0.1:1/test',
+    },
     reporters: ['default'],
     coverage: {
       reportsDirectory: './test-output/vitest/coverage',

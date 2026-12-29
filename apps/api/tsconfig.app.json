@@ -9,6 +9,7 @@
   "include": ["src/**/*.ts"],
   "exclude": [
     "out-tsc",
+    "src/testing/**",
     "dist",
     "vite.config.ts",
     "vite.config.mts",
