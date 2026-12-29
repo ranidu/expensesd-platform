@@ -18,7 +18,7 @@ This is the only place the mode is set. Change the word to `GUIDE` to switch.
 
 ## Before any chapter
 
-1. Read `docs/chapters/00-overview.md`, then the chapter you were asked for.
+1. Read `docs/api/chapters/00-overview.md`, then the chapter you were asked for. Chapters are in `docs/<area>/chapters/`, where the area is `api`, `web` or `microservices`.
 2. Compare the chapter with the code. If they differ, the code may be newer: say what differs and ask.
 3. Go through the chapter's **Open questions** with the developer before writing the part that depends on them. Don't choose an answer silently.
 
