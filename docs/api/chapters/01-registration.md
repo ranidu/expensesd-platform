@@ -9,6 +9,7 @@
 - First name, email and password are required. Last name is optional.
 - Emails that differ only in case are the same email.
 - A taken email returns 409.
+- First and last names are at most 50 characters.
 - Someone whose account was soft-deleted can register again with the same email, and gets a new account.
 
 **Suggested, not confirmed**

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { nameSchema } from '../../utils/name-schema';
 
 // bcrypt ignores everything after the first 72 bytes.
 const fitsInBcrypt = (password: string) =>
@@ -6,12 +7,8 @@ const fitsInBcrypt = (password: string) =>
 const tooLong = { message: 'Password is too long (72 bytes at most)' };
 
 export const registerUserSchema = z.object({
-  first_name: z.string().trim().min(1, { message: 'First name is required' }),
-  last_name: z
-    .string()
-    .trim()
-    .min(1, { message: 'Last name is required' })
-    .optional(),
+  first_name: nameSchema('First name', 'First name is required'),
+  last_name: nameSchema('Last name', 'Last name is required').optional(),
   email: z.email({ message: 'Invalid email address' }),
   password: z
     .string()

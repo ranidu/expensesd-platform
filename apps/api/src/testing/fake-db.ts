@@ -24,7 +24,29 @@ const pick = (user: FakeUser, columns: string[]) =>
     columns.map((column) => [column, user[column as keyof FakeUser]]),
   );
 
+const update = (sql: string, values: string[]) => {
+  const id = values[Number(/WHERE id = \$(\d+)/.exec(sql)?.[1]) - 1];
+  const user = users.find(
+    (candidate) =>
+      candidate.id === id &&
+      !(sql.includes('deleted_at IS NULL') && candidate.deleted_at),
+  );
+  if (!user) return { rows: [] };
+
+  for (const [, column, position] of sql.matchAll(/(\w+) = \$(\d+)/g)) {
+    if (column !== 'id') {
+      Object.assign(user, { [column]: values[Number(position) - 1] });
+    }
+  }
+  if (sql.includes('updated_at = now()')) {
+    user.updated_at = '2026-02-01T00:00:00.000Z';
+  }
+  return { rows: [pick(user, selectedColumns(sql))] };
+};
+
 export const query = async (sql: string, values: string[] = []) => {
+  if (sql.startsWith('UPDATE users')) return update(sql, values);
+
   if (sql.startsWith('INSERT INTO users')) {
     const [first_name, last_name, email, password_hash] = values;
     const user: FakeUser = {
